@@ -71,9 +71,10 @@ cargo install --path .
 
 检查有没有装好：直接运行 `cargo zh`，会打印出用法说明。
 
-卸载：
+卸载（如果打开过 VS Code 的开关，先把它关掉）：
 
 ```
+cargo zh vscode off
 cargo uninstall cargo-zh
 ```
 
@@ -102,6 +103,58 @@ cargo zh build -p 某个包
 - `cargo zh run` 运行的程序可以正常读键盘输入。
 - 颜色规则和 cargo 相同：在终端里有颜色；输出到文件或管道时没有颜色；设置了 `CARGO_TERM_COLOR=always`/`never` 或 `NO_COLOR` 时，按设置来。
 
+## 在 VS Code 里也显示中文
+
+写代码时，VS Code 会在出错的地方画波浪线，鼠标放上去能看到报错。打开下面这个开关，这些报错也会带中文：
+
+```
+cargo zh vscode on
+```
+
+打开以后，保存一下代码文件就能看到效果（没变化就重新加载 VS Code 窗口）。鼠标悬停时看到的是这样：
+
+```
+mismatched types
+└─ 类型对不上
+expected `i32`, found `&str`
+└─ 要的是 `i32`，给的是 `&str`
+```
+
+代码上方的 Run、Run Test 按钮也会改用 cargo-zh，点它们时终端里的报错和测试结果同样带中文。
+
+想关掉：
+
+```
+cargo zh vscode off
+```
+
+不带 on / off，只写 `cargo zh vscode`，可以看现在是开着还是关着。
+
+### 这个开关改了什么
+
+它只往 VS Code 的**用户设置文件**（settings.json）里加两行，每行末尾都带着 `// cargo-zh：` 记号：
+
+```jsonc
+"rust-analyzer.check.command": "zh-check", // cargo-zh：保存后的报错带中文
+"rust-analyzer.runnables.command": "cargo-zh", // cargo-zh：Run、Run Test 按钮带中文
+```
+
+- 关掉时就是把带记号的行删掉。其他设置一个字都不动，所以关掉以后，设置文件和打开之前**一模一样**。
+- 设置里已经有同名的项（比如你把检查命令设成了 clippy），它不会覆盖，只会告诉你一声。
+- 设置文件的写法它认不出来时，它不会去改，只会告诉你要手动加哪两行。
+- **卸载 cargo-zh 之前，先运行 `cargo zh vscode off`。** 不然 VS Code 还会去找已经不存在的命令，保存后就没有报错提示了。
+
+### 其他编辑器
+
+只要编辑器用的是 rust-analyzer（Zed、Neovim、Helix 等），在它的 rust-analyzer 设置里把 `check.command` 设成 `zh-check` 就行。`cargo zh vscode` 这个开关只认正式版的 VS Code。
+
+### 哪些报错会有中文
+
+编辑器里的报错有两个来源，鼠标悬停时能在末尾看到是哪一个：
+
+- **`rustc`**：保存文件以后，由编译器检查出来的。这些有中文。
+- **`rust-analyzer`**：一边打字一边由 rust-analyzer 自己检查出来的。这些不经过 cargo，**没有中文**。
+
 ## 工作原理
 
 cargo-zh 自己不编译任何东西，它只是在中间转一手：
@@ -115,6 +168,19 @@ cargo-zh 自己不编译任何东西，它只是在中间转一手：
 
 1. 先按句子查 `dict.txt`，这本词典的解释最具体；
 2. 查不到的话，再按错误编号（E0382）或 lint 名字（`unused_variables`）查 `codes.txt`。这本覆盖面更广，可以保证每条报错的标题至少有一句大意。
+
+### 编辑器那一边（cargo zh-check）
+
+编辑器里的 rust-analyzer 每次保存文件，都会在后台运行 `cargo check --message-format=json`，从输出里读 JSON，再显示成波浪线和悬停提示。
+
+`cargo zh vscode on` 做的事，就是让它改成运行 `cargo zh-check`。这个命令同样只是转一手：
+
+1. 启动真正的 `cargo check`，参数原样交过去；
+2. 读到"编译器报错"的那种 JSON，就往里面的文字后面加上中文，再交给编辑器；
+3. 只改这几处文字：标题、标注、help/note、排好版的全文。其他内容连顺序都不变。
+4. 不是报错的行、读不懂的行、没有一句能翻译的行，一律原样放行。所以最坏的情况只是某条报错没有中文，波浪线和报错本身照常显示。
+
+平时在终端里不需要用这个命令，它是给编辑器准备的。
 
 ## 词典
 
@@ -140,13 +206,30 @@ cargo-zh 自己不编译任何东西，它只是在中间转一手：
 
 ### 加词条
 
-遇到没翻译的句子，把它加进 `dict.txt`（通常放在同类条目附近），然后重新安装：
+遇到没翻译的句子，把它加进 `dict.txt`（通常放在同类条目附近），然后检查、重新安装：
 
 ```
+cargo test
 cargo install --path .
 ```
 
-改完词典**一定要重新安装**，因为词典是打包进程序里的。
+- `cargo test` 会检查词典里有没有哪条被前面的条目挡住（或者重复了）。被挡住的条目永远用不上，要把它往前挪。
+- 改完词典**一定要重新安装**，因为词典是打包进程序里的。
+
+### 没翻译出来的句子记在哪
+
+cargo-zh 遇到词典里没有的句子时，会把它记到你主目录下的一个文件里：
+
+```
+~/.cargo-zh/untranslated.txt      （Windows 是 %USERPROFILE%\.cargo-zh\untranslated.txt）
+```
+
+想补词典的时候，打开这个文件，就知道缺哪些句子了。
+
+- **只记在你自己的电脑上**，不会发到任何地方。
+- **不记你代码里的名字。** 反引号里的变量名、类型名会换成 `…`，数字会换成 `N`。比如报错是 "cannot find value `count` in this scope"，记下来的是 "cannot find value `…` in this scope"。
+- 同一种句子只记一次，文件最多 2000 行。可以随时删掉。
+- 不想记，就把环境变量 `CARGO_ZH_NO_LOG` 设成任意值。
 
 ### 不重新安装，临时换一本词典
 
@@ -182,6 +265,11 @@ $env:CARGO_ZH_DICT = "C:\my-dict.txt"; cargo zh build
 - **纯类型名不翻译。**
   - 有些标注只写了一个类型名，比如 `` `i32` ``。
   - 这种本来就不需要翻译，会原样保留。
+- **编辑器里，rust-analyzer 自己查出来的报错没有中文。**
+  - 只有保存以后由编译器查出来的报错（末尾标着 `rustc`）有中文。
+  - 一边打字一边出现的那种（末尾标着 `rust-analyzer`）不经过 cargo，翻译不到。
+- **编辑器模式只支持 `cargo check`。**
+  - 如果你把 rust-analyzer 的检查命令设成了 clippy，`cargo zh vscode on` 不会覆盖它，这时编辑器里就没有中文。
 - **翻译是按句子查表，不是逐字翻译。**
   - 编译器以后新增或改写的句子，要往词典里补了才会有对应的中文。
   - 补上之前，标题仍然能按错误编号显示大意。
@@ -190,13 +278,18 @@ $env:CARGO_ZH_DICT = "C:\my-dict.txt"; cargo zh build
 
 ```
 src/
-  main.rs   找出子命令、决定走 JSON 模式还是文字模式、启动 cargo、传回退出码
-  json.rs   读 cargo 的 JSON 输出，按报错结构找到对应的行，插入中文
-  text.rs   逐行转发普通文字（cargo 的提示、程序输出），顺便翻译
-  dict.rs   读词典，匹配句子和占位符
-  term.rs   终端相关：去掉颜色码、认出源代码行、对齐中文、Windows 开启颜色
-dict.txt    按句子翻译的词典
-codes.txt   按错误编号翻译的词典
+  main.rs               cargo zh 这个命令的入口（只有几行）
+  bin/cargo-zh-check.rs cargo zh-check 这个命令的入口（只有几行）
+  lib.rs      两个命令共用的代码：找出子命令、决定走哪种模式、启动 cargo、传回退出码
+  json.rs     终端模式：读 cargo 的 JSON 输出，按报错结构找到对应的行，插入中文
+  editor.rs   编辑器模式：往 JSON 里的文字后面加中文，再原样交给编辑器
+  text.rs     逐行转发普通文字（cargo 的提示、程序输出），顺便翻译
+  dict.rs     读词典，匹配句子和占位符；里面有检查词典的测试
+  misses.rs   把没翻译出来的句子记到本机的文件里
+  vscode.rs   cargo zh vscode on / off：打开或关掉 VS Code 里的中文
+  term.rs     终端相关：去掉颜色码、认出源代码行、对齐中文、Windows 开启颜色
+dict.txt      按句子翻译的词典
+codes.txt     按错误编号翻译的词典
 ```
 
 ## 许可证

@@ -1,6 +1,6 @@
 [package]
 name = "cargo-zh"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 rust-version = "1.88"
 license = "MIT"
@@ -9,4 +9,5 @@ description = "给 cargo 的英文报错配上中文解释：cargo zh build / ru
 
 [dependencies]
 serde = { version = "1.0.229", features = ["derive"] }
-serde_json = "1.0.154"
+# preserve_order：把 JSON 读进来再写出去时，里面各项的顺序保持不变（给编辑器用的 cargo zh-check 需要）
+serde_json = { version = "1.0.154", features = ["preserve_order"] }

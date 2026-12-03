@@ -156,3 +156,40 @@ fn parse_pairs(text: &str) -> Vec<(&str, &str)> {
     }
     pairs
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// 词典是"从上往下找，用第一条对上的"，所以前面的条目可能把后面的挡住，让它永远用不上。
+    /// 这里把每条词条自己的英文拿去查词典，查到的必须是它自己的中文。
+    /// 往 dict.txt 里加了词条以后，运行 cargo test 检查一遍。
+    #[test]
+    fn no_entry_is_shadowed() {
+        let texts = DictTexts {
+            phrases: Cow::Borrowed(BUILTIN_PHRASES),
+            codes: Cow::Borrowed(BUILTIN_CODES),
+        };
+        let dict = texts.parse();
+        // 占位符 {1} {2} … 换成 X1 X2 …，当作一句真实的报错
+        let sample = |text: &str| {
+            (1..=9).fold(text.to_string(), |text, n| {
+                text.replace(&format!("{{{n}}}"), &format!("X{n}"))
+            })
+        };
+
+        let shadowed: Vec<&str> = dict
+            .phrases
+            .iter()
+            .filter(|&&(english, chinese)| {
+                let found = dict.phrase(&sample(english)).map(|(_, found)| found);
+                found.as_deref() != Some(sample(chinese).as_str())
+            })
+            .map(|&(english, _)| english)
+            .collect();
+        assert!(
+            shadowed.is_empty(),
+            "这些词条被前面的条目挡住了（或者重复了），要把它们往前挪：{shadowed:#?}"
+        );
+    }
+}
