@@ -53,8 +53,16 @@ warning: unused variable: `t`
 
 需要 Rust 1.88 或更新的版本（用 `rustc --version` 查看）。
 
+一行命令直接装：
+
 ```
-git clone <仓库地址>
+cargo install --git https://github.com/Rosa-panda/cargo-zh
+```
+
+或者先下载代码再装（想自己改词典的话用这种）：
+
+```
+git clone https://github.com/Rosa-panda/cargo-zh
 cd cargo-zh
 cargo install --path .
 ```
@@ -190,3 +198,8 @@ src/
 dict.txt    按句子翻译的词典
 codes.txt   按错误编号翻译的词典
 ```
+
+## 许可证
+
+[MIT](LICENSE)：随便用、随便改、随便转发，保留许可证声明就行。
+
