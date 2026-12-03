@@ -565,6 +565,7 @@ expected named lifetime parameter=这里需要一个有名字的生命周期参�
 but there is no value for it to be borrowed from=函数返回了借条，但参数里没有可以借的东西
 but the signature does not say whether it is borrowed from=函数返回了借条，但没说明是从哪个参数借来的；用生命周期 'a 标明
 consider using the `'static` lifetime=可以用 'static 生命周期，但一般只在返回常量时才这么做
+consider using the `{1}` lifetime=建议：在这里也标上生命周期 `{1}`
 you are more likely to want to return an owned value=更可能的做法是：直接返回值本身（比如 String），而不是借条
 
 # 类型
