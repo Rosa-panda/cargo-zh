@@ -2,6 +2,8 @@
 name = "cargo-zh"
 version = "0.1.0"
 edition = "2024"
+rust-version = "1.88"
+description = "给 cargo 的英文报错配上中文解释：cargo zh build / run / test"
 
 [dependencies]
 serde = { version = "1.0.229", features = ["derive"] }
