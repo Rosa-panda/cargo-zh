@@ -1,0 +1,199 @@
+# cargo-zh 编号词典。每行一条：错误编号或 lint 名字=中文
+# 报错的标题在 dict.txt 里按句子查不到时，就按这里的编号兜底。
+# 错误编号的含义可以用 rustc --explain E0382 查看（英文）。
+
+# ===== 所有权、借用、生命周期 =====
+E0382=值已经被搬走了，又用了一次；用 & 借，或者 .clone() 复制一份
+E0499=同一时间只能有一个 &mut 借条，这里出现了两个
+E0502=借用冲突：已经有一个借条在用，不能再用另一种方式借
+E0503=值已经被可变借用了，借条还在用，不能再使用它
+E0505=值还被借着，不能搬走
+E0506=值还被借着，不能给它赋值
+E0507=不能把借来的东西搬走；加 & 借，或者 .clone()
+E0508=不能用下标把值从数组里搬出来；加 & 借，或者 .clone()
+E0509=这个类型实现了 Drop，不能把它的字段搬出来
+E0515=不能返回函数内局部变量的借条，函数结束它就没了；直接返回值本身
+E0596=想修改它，但它不是可变的；声明时加 mut，或者借用时用 &mut
+E0597=活得不够久：主人先没了，借条还在用
+E0716=临时值已经销毁了，借条还在用；先用 let 把它存起来
+E0373=闭包可能比当前函数活得久，却借用了函数里的变量；在 || 前加 move
+E0500=闭包要独占借用这个变量，但它已经被借走了
+E0501=变量已经被闭包借走了，不能再用
+E0381=变量还没赋值就用了
+E0384=没写 mut 的变量不能再赋值；声明时加上 mut
+E0106=缺少生命周期标注，需要写 'a
+E0261=用了没声明的生命周期；在 fn 或 impl 后面加上 <'a>
+E0262=生命周期名字不合法（'static 这类名字是保留的）
+E0309=泛型参数缺少生命周期约束，比如 T: 'a
+E0310=泛型参数可能活得不够久，需要加 T: 'static 之类的约束
+E0621=函数签名里需要明确写出生命周期
+E0700=impl Trait 返回值借用了没写出来的生命周期
+
+# ===== 类型 =====
+E0308=类型对不上
+E0277=这个类型不具备这里要求的能力（没有实现某个 trait）
+E0282=编译器猜不出类型，需要你写出来，比如 let v: Vec<i32>
+E0283=编译器猜不出类型（有好几种可能），需要你写出来
+E0369=这个类型不能用这个运算符（比如泛型 T 没说明能比较大小）
+E0368=这个类型不支持 += 这类复合赋值
+E0600=这个类型不能用这个一元运算符（比如 ! 或 -）
+E0599=这个类型没有这个方法：拼错了、类型不对，或者缺了 use 某个 trait
+E0608=这个类型不能用 [] 下标取值
+E0609=这个类型没有这个字段
+E0610=基本类型（比如数字）没有字段
+E0614=它不是借条，不能用 * 解引用
+E0615=这是方法，不是字段；调用要加括号 ()
+E0618=它不是函数，不能用 () 调用
+E0604=只有 u8 能用 as 转成 char
+E0605=这种 as 类型转换不合法
+E0606=这种 as 类型转换不兼容
+E0620=不能用 as 转成大小不固定的类型
+E0689=数字的类型不明确，没法调用方法；写成 2.0_f64 这样指定类型
+E0271=关联类型对不上（比如迭代器产出的类型不是你要的）
+E0072=类型递归地包含自己，大小无限；用 Box<> 包一层
+E0107=泛型参数的个数不对
+E0392=声明了泛型参数或生命周期，但没用上
+E0403=泛型参数名重复了
+E0747=泛型参数的顺序不对：生命周期要写在类型前面
+
+# ===== 函数、结构体、枚举、模式 =====
+E0061=调用函数时参数个数不对
+E0069=函数声明了返回值，却写了不带值的 return;
+E0063=创建结构体时漏写了字段
+E0560=结构体里没有这个字段名
+E0559=枚举成员里没有这个字段名
+E0124=结构体里有两个同名字段
+E0004=match 没把所有情况写全；补上缺的分支，或者加 _ =>
+E0005=let 这里的模式可能对不上（比如 Some(x) 遇到 None）；改用 if let 或 match
+E0023=模式里取的字段个数不对，和枚举成员里的个数不一致
+E0026=结构体模式里写了一个不存在的字段名
+E0027=结构体模式没写全所有字段；不想写的字段用 .. 省略
+E0415=函数有两个同名参数
+E0416=同一个模式里同一个名字绑定了两次
+E0424=这个函数没有 self 参数，里面不能用 self
+E0601=找不到 main 函数
+E0070=等号左边不能被赋值（比如把 == 写成了 =）
+E0040=不能手动调用 x.drop()；要用 drop(x)
+E0133=这个操作需要放在 unsafe 块里
+
+# ===== 名字、模块、可见性 =====
+E0425=找不到这个名字：拼错了，或者还没定义
+E0422=找不到这个结构体：拼错了，或者没 use
+E0423=这里要的是值，你给的是类型名（结构体要写成 Name { .. }）
+E0405=找不到这个 trait：拼错了，或者没 use
+E0432=use 的路径不对，找不到要引入的东西
+E0433=路径解析失败：用了没引入的类型、模块或 crate
+E0428=名字重复定义了
+E0252=两个 use 引入了同名的东西；用 as 给其中一个改名
+E0255=use 引入的名字和本模块里定义的名字重了
+E0426=用了没声明的循环标签
+E0434=内部的 fn 不能用外面函数的局部变量；改用闭包
+E0435=常量里不能用变量；常量的值必须编译时就确定
+E0583=找不到这个模块文件；检查 mod 名字和文件名是否一致
+E0463=找不到这个 crate；检查 Cargo.toml 里有没有加依赖
+E0603=它是私有的，外面不能用；需要加 pub
+E0616=这个字段是私有的，外面不能直接访问
+E0624=这个方法是私有的，外面不能调用
+E0451=结构体有私有字段，外面不能直接创建；用它提供的 new 之类的函数
+E0446=公开的接口里用了私有类型
+E0449=这里不能写 pub
+E0364=私有的东西不能被 pub use 公开出去
+E0365=私有模块不能被 pub use 公开出去
+
+# ===== trait 和 impl =====
+E0404=这里要的是 trait，你给的不是 trait（比如结构体）
+E0407=实现 trait 时写了 trait 里没有的方法
+E0437=实现 trait 时写了 trait 里没有的关联类型
+E0438=实现 trait 时写了 trait 里没有的关联常量
+E0053=实现 trait 时，方法的参数或返回类型和 trait 里定义的不一样
+E0185=trait 里定义的是不带 self 的函数，实现时却写成了带 self 的方法
+E0186=trait 里定义的是带 self 的方法，实现时却漏了 self
+E0276=实现 trait 时加了比 trait 定义更严格的约束
+E0116=不能给别的 crate 里的类型直接写 impl；要定义一个 trait 来扩展
+E0117=孤儿规则：不能给外部类型实现外部 trait，至少一方要是自己定义的
+E0119=同一个类型重复实现了同一个 trait
+E0201=同一个 impl 里有两个同名的方法或关联项
+E0592=同名的方法或关联函数定义了两次
+E0204=类型里有不能 Copy 的字段，所以不能 derive(Copy)
+E0207=impl 上声明的泛型参数没被用上，编译器没法确定它
+E0191=trait 对象没有指定关联类型
+E0220=trait 里没有这个关联类型
+E0223=关联类型有歧义，要写清楚是哪个 trait 的：<Type as Trait>::Name
+E0275=trait 约束无限递归，编译器算不完
+E0562=impl Trait 只能写在函数参数和返回值的位置
+E0746=返回 trait 对象要包一层：Box<dyn Trait>，或者用 impl Trait
+E0782=trait 对象要加 dyn 关键字，比如 Box<dyn Trait>
+E0790=需要写清楚用哪个类型的实现来调用这个函数
+
+# ===== 循环和控制流 =====
+E0267=break 或 continue 写在了闭包里，但闭包里没有循环
+E0268=break 或 continue 写在了循环外面
+E0571=带值的 break 只能用在 loop 里，for 和 while 不行
+E0572=return 写在了函数外面
+E0728=await 只能用在 async 函数或 async 块里
+
+# ===== 字面量 =====
+E0765=字符串少了右边的双引号
+E0766=字节字符串少了右边的双引号
+E0768=数字只写了进制前缀（比如 0x），后面没有数字
+E0658=用了还没稳定的功能（需要 nightly 版本）
+
+# ===== 编译器警告（lint）=====
+unused_variables=变量定义了但没用过
+unused_mut=这个变量不需要 mut，可以删掉
+unused_imports=use 引入了但没用上，可以删掉
+dead_code=写了但从来没用过
+unused_assignments=赋的值从来没被读过，白赋值了
+unused_must_use=这个返回值必须处理，不能直接丢掉（比如 Result 要处理错误）
+unreachable_code=这段代码永远执行不到
+unreachable_patterns=这个 match 分支永远匹配不到（前面的分支已经覆盖了）
+non_snake_case=命名不规范：变量和函数名应该用小写加下划线，比如 my_var
+non_camel_case_types=命名不规范：类型名应该用大驼峰，比如 MyStruct
+non_upper_case_globals=命名不规范：常量和静态变量应该全大写，比如 MAX_SIZE
+unused_parens=多余的括号，可以删掉
+unused_braces=多余的大括号，可以删掉
+while_true=while true 建议写成 loop
+irrefutable_let_patterns=这个 if let 一定会匹配上，直接用 let 就行
+unused_comparisons=这个比较的结果永远一样（比如无符号数 >= 0）
+overflowing_literals=数字超出了这个类型的范围
+arithmetic_overflow=这个算术运算一定会溢出
+unconditional_panic=这里一定会崩溃（比如下标肯定越界）
+unconditional_recursion=函数无条件调用自己，会无限递归
+path_statements=这句话什么也没做
+unused_labels=循环标签没用上
+unused_macros=宏定义了但没用过
+unused_unsafe=多余的 unsafe 块
+unused_doc_comments=文档注释 /// 写在了不起作用的地方
+redundant_semicolons=多余的分号
+deprecated=用了已经过时的东西，以后可能会被删掉
+dropping_references=对借条调用 drop 什么也不做
+noop_method_call=这个方法调用什么也没做（比如对 & 调用 .clone()）
+private_interfaces=公开的接口里用了私有类型
+
+# ===== clippy 建议（cargo zh clippy）=====
+clippy::needless_return=多余的 return；最后一行直接写值（不加分号）就是返回值
+clippy::let_and_return=先 let 再返回是多余的，直接返回表达式
+clippy::redundant_clone=多余的 .clone()，可以删掉
+clippy::clone_on_copy=这个类型可以自动复制，不用 .clone()
+clippy::needless_borrow=多余的 &，可以删掉
+clippy::needless_range_loop=用下标遍历不如直接 for x in &v
+clippy::explicit_counter_loop=手动计数可以改用 .enumerate()
+clippy::len_zero=判断是否为空用 .is_empty()，不用 .len() == 0
+clippy::bool_comparison=和 true/false 比较是多余的，直接用布尔值
+clippy::comparison_chain=一串比较大小的 if 可以改成 match a.cmp(&b)
+clippy::collapsible_if=两个嵌套的 if 可以合成一个
+clippy::collapsible_else_if=else 里面的 if 可以写成 else if
+clippy::single_match=只有一个分支的 match 可以改成 if let
+clippy::manual_map=这个 match 可以用 .map() 代替
+clippy::while_let_loop=loop 加 match 可以改成 while let
+clippy::new_without_default=有 new() 的类型建议也实现 Default
+clippy::ptr_arg=参数用 &str 或 &[T] 比 &String、&Vec<T> 更通用
+clippy::manual_range_contains=范围判断可以写成 (a..b).contains(&x)
+clippy::unnecessary_unwrap=前面已经检查过了，这里的 unwrap 可以用 if let 代替
+clippy::println_empty_string=println!("") 直接写成 println!() 就行
+clippy::useless_format=这里的 format! 是多余的，直接用 .to_string()
+clippy::needless_late_init=变量可以在声明时直接赋值
+clippy::single_char_pattern=单个字符的模式用 'a' 比 "a" 更好
+clippy::uninlined_format_args=变量可以直接写进 {} 里，比如 println!("{x}")
+clippy::redundant_field_names=字段名和变量名相同时可以简写，比如 Point { x, y }
+clippy::unused_unit=多余的 ()

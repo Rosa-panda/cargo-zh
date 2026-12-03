@@ -1,0 +1,312 @@
+# cargo-zh 词典。每行一条：英文片段=中文
+# 从上往下找，用第一条对上的，所以越具体的条目越要往前放。
+# 只在第一个 = 处切开：英文里不能有 =，中文里可以有。# 开头的行是注释。
+# 英文里可以写占位符 {1} {2} …，代表会变的部分（变量名、类型名），中文里写同样的占位符就会被换成那段文字。
+# 占位符按 {1} {2} … 的顺序写，英文不能以占位符开头。
+
+# ===== 带名字的报错（会把变量名、类型名填进中文里）=====
+borrow of moved value: `{1}`=`{1}` 已经被搬走了，还想借来用；用 & 借，或者 .clone() 复制一份
+use of moved value: `{1}`=`{1}` 已经被搬走了，又用了一次；用 & 借，或者 .clone() 复制一份
+move occurs because `{1}` has type `{2}`, which does not implement the `Copy` trait=被搬走的原因：`{1}` 的类型是 `{2}`，这个类型不会自动复制
+cannot borrow `{1}` as mutable more than once at a time=同一时间只能有一个 &mut 借条，`{1}` 被可变借用了两次
+cannot borrow `{1}` as mutable because it is also borrowed as immutable=`{1}` 已经有只读借条（&）在用，不能再可变借用（&mut）
+cannot borrow `{1}` as immutable because it is also borrowed as mutable=`{1}` 已经有可变借条（&mut）在用，不能再只读借用（&）
+cannot borrow `{1}` as mutable, as it is not declared as mutable=想修改 `{1}`，但声明时没写 mut
+cannot assign twice to immutable variable `{1}`=`{1}` 没写 mut，不能再赋值；声明时加上 mut
+`{1}` does not live long enough=`{1}` 活得不够久：主人先没了，借条还在用
+`{1}` dropped here while still borrowed=`{1}` 在这里被销毁了，但借条还没用完
+unused variable: `{1}`=变量 `{1}` 定义了但没用过
+value assigned to `{1}` is never read=赋给 `{1}` 的值从来没被读过，白赋值了
+function `{1}` is never used=函数 `{1}` 写了但从来没用过
+field `{1}` is never read=字段 `{1}` 从来没被读过
+variant `{1}` is never constructed=枚举成员 `{1}` 从来没被创建过
+cannot find value `{1}` in this scope=找不到 `{1}`：拼错了，或者还没定义
+cannot find function `{1}` in this scope=找不到函数 `{1}`：拼错了，或者没 use
+no method named `{1}` found for {2} `{3}`=类型 `{3}` 没有叫 `{1}` 的方法：拼错了，或者类型不对
+there is a method `{1}` with a similar name=有一个名字相近的方法 `{1}`，是不是拼错了
+struct `{1}` has no field named `{2}`=结构体 `{1}` 里没有叫 `{2}` 的字段
+no field `{1}` on type `{2}`=类型 `{2}` 没有字段 `{1}`
+missing field `{1}` in initializer of `{2}`=创建 `{2}` 时漏写了字段 `{1}`
+missing `{1}` in implementation=实现里漏写了 trait 要求的 `{1}`
+missing `{1}`=漏写了 `{1}`
+function `{1}` is private=函数 `{1}` 是私有的，外面不能直接用；需要加 pub
+field `{1}` of struct `{2}` is private=结构体 `{2}` 的字段 `{1}` 是私有的，外面不能直接访问
+`{1}` doesn't implement `std::fmt::Display`=`{1}` 不能用 {} 打印；用 {:?}，或者自己实现 Display
+`{1}` doesn't implement `Debug`=`{1}` 不能用 {:?} 打印；在类型定义上面加 #[derive(Debug)]
+the trait `{1}` is not implemented for `{2}`=`{2}` 没有实现 `{1}`
+non-exhaustive patterns: `{1}` not covered=match 没写全：漏了 `{1}` 这种情况；补上这个分支，或者加 _ =>
+pattern `{1}` not covered=`{1}` 这种情况没有处理
+the matched value is of type `{1}`=被匹配的值的类型是 `{1}`
+type annotations needed for `{1}`=编译器猜不出 `{1}` 里的类型，需要你写出来，比如 let v: Vec<i32>
+consider giving `{1}` an explicit type=建议：给 `{1}` 写明类型
+expected integer, found `{1}`=要的是整数，给的是 `{1}`
+expected type `{1}`=要求的类型是 `{1}`
+expected enum `{1}`=要求的类型是枚举 `{1}`
+
+# ===== 报错标题 =====
+borrow of moved value=值已经被搬走了，还想借来用；用 & 借，或者 .clone() 复制一份
+use of moved value=值已经被搬走了，又用了一次；用 & 借，或者 .clone() 复制一份
+value moved here=在这里被搬走了
+value borrowed here after move=搬走之后，又在这里借用
+value used here after move=搬走之后，又在这里使用
+move occurs because=被搬走的原因：这个类型不会自动复制
+this parameter takes ownership of the value=这个函数参数会把值拿走（没写 &）
+consider cloning the value=建议：用 .clone() 复制一份
+consider borrowing here=建议：在这里加 & 借用
+as mutable more than once at a time=同一时间只能有一个 &mut 借条，这里出现了两个
+as mutable because it is also borrowed as immutable=已经有只读借条（&）在用，不能再可变借用（&mut）
+as immutable because it is also borrowed as mutable=已经有可变借条（&mut）在用，不能再只读借用（&）
+as it is not declared as mutable=想修改它，但声明时没写 mut
+consider changing this to be mutable=建议：声明时加上 mut
+consider changing this to be a mutable reference=建议：把 & 改成 &mut
+consider making this binding mutable=建议：在 let 后面加上 mut
+cannot assign twice to immutable variable=没写 mut 的变量不能再赋值；声明时加上 mut
+which is behind a `&` reference=它是通过只读借条（&）拿到的，不能改；需要 &mut
+as it is behind a `&` reference=它是通过只读借条（&）拿到的，不能可变借用；需要 &mut
+cannot borrow as mutable=不能可变借用（&mut）：它声明时没写 mut
+cannot borrow=借用冲突：这里不能这样借
+cannot move out of index=不能用下标把值从集合里搬出来；加 & 借，或者 .clone()
+which is behind a shared reference=它是借来的（&），不能把里面的东西搬走；加 & 或者 .clone()
+cannot move out of=不能把值从这里搬走；加 & 借，或者 .clone()
+temporary value dropped while borrowed=临时值已经销毁了，借条还在用；先用 let 把它存起来
+because it is borrowed=它正被借着，借条还在用，所以不能搬走或修改
+cannot assign to=不能给它赋值
+first borrow later used here=第一个借条在这里还要用
+immutable borrow later used here=只读借条在这里还要用
+mutable borrow later used here=可变借条在这里还要用
+borrow later used here=借条在这里还要用，所以前面的冲突不允许
+does not live long enough=活得不够久：主人先死了，借条还在用
+dropped here while still borrowed=它在这里被销毁了，但借条还没用完
+cannot return reference to local variable=不能返回函数内局部变量的借条，函数结束它就没了；直接返回值本身
+cannot return value referencing local variable=返回值里借用了局部变量，函数结束它就没了
+returns a reference to data owned by the current function=返回了函数内部数据的借条
+missing lifetime specifier=缺少生命周期标注，需要写 'a
+consider introducing a named lifetime parameter=建议：加一个生命周期参数，比如 <'a>
+closure may outlive the current function=闭包可能比当前函数活得久，却借用了函数里的变量；在 || 前加 move
+isn't initialized=变量还没赋值就用了
+consider assigning a value=建议：先给它一个值
+mismatched types=类型对不上
+have incompatible types=两边的类型不一致（比如 if 和 else 返回的类型不同）
+remove this semicolon to return this value=建议：去掉这个分号，才能把值返回出去
+expected integer, found=要的是整数，给的不是
+expected floating-point number, found integer=要的是小数，给的是整数；写成 2.0 这种形式
+cannot find value=找不到这个名字：拼错了，或者还没定义
+cannot find function=找不到这个函数：拼错了，或者没 use
+cannot find type=找不到这个类型：拼错了，或者没 use
+not found in this scope=在这里找不到
+use of undeclared type=用了没引入的类型，需要 use
+consider importing=建议：用 use 引入
+unresolved import=use 的路径不对，找不到要引入的东西
+no method named=这个类型没有叫这个名字的方法：拼错了，或者类型不对
+has no field named=结构体里没有这个字段名
+no field=这个类型没有这个字段
+missing field=创建结构体时漏写了字段
+a field with a similar name exists=有个名字相近的字段，是不是拼错了
+is private=它是私有的，外面不能直接用；需要 pub，或者改用公开的方法
+this function takes=参数个数不对
+remove the extra argument=建议：删掉多余的参数
+doesn't implement `std::fmt::Display`=这个类型不能用 {} 打印；用 {:?}，或者自己实现 Display
+doesn't implement `Debug`=这个类型不能用 {:?} 打印；在类型上面加 #[derive(Debug)]
+operator can only be used in a function that returns=? 只能用在返回 Result 或 Option 的函数里
+can't compare=这两种类型不能直接比较
+binary operation=这个类型不能用这个运算符（比如泛型 T 没说明能比较大小）
+consider restricting type parameter=建议：给泛型加限制，比如 T: PartialOrd
+the trait bound=这个类型没有实现需要的 trait（能力）
+is not an iterator=它不能直接用 for 循环
+cannot add `&str` to `&str`=两个 &str 不能直接相加；先把左边变成 String：a.to_string() + b
+cannot add `{1}` to `{2}`=不能把 `{1}` 加到 `{2}` 上：两边的类型不匹配（String 相加要写成 String + &str）
+cannot add=不能这样相加：两边的类型不匹配（String 相加要写成 String + &str）
+cannot be indexed by=不能用这种下标；字符串不能用 s[0]，要用 .chars()
+cannot be dereferenced=它不是借条，不能用 * 解引用
+can't be dereferenced=它不是借条，不能用 * 解引用
+declared here=在这里声明
+non-exhaustive patterns=match 没把所有情况写全；补上缺的分支，或者加 _ =>
+type annotations needed=编译器猜不出类型，需要你写出来，比如 let v: Vec<i32>
+not all trait items implemented=trait 要求的方法没写全
+is defined multiple times=名字重复定义了
+file not found for module=找不到这个模块文件；检查 mod 名字和文件名是否一致
+expected `;`=少了分号 ;
+expected one of=语法错误：这里少了东西，常见的是少了分号 ;
+mismatched closing delimiter=括号没配对：左右括号的种类不一样
+unexpected closing delimiter=多了一个右括号
+this file contains an unclosed delimiter=有括号没关上，少了一个右括号
+unterminated double quote string=字符串少了右边的双引号
+character literal may only contain one codepoint=单引号里只能放一个字；字符串要用双引号
+unused variable=变量定义了但没用过
+if this is intentional, prefix it with an underscore=如果是故意不用的，在名字前加下划线 _ 就不会警告
+unused import=use 引入了但没用上，可以删掉
+that must be used=这个返回值必须处理，不能直接丢掉（比如 Result 要处理错误）
+iterators are lazy and do nothing unless consumed=迭代器是懒的，不用 for 或 collect 去取，它什么都不做
+value assigned to=赋的这个值从来没被读过，白赋值了
+is never read=这个字段或值从来没被读过
+is assigned to, but never used=变量赋值了，但从来没用过
+is never used=写了但从来没用过
+are never used=写了但从来没用过
+is never constructed=这个枚举成员从来没被创建过
+variable does not need to be mutable=这个变量不需要 mut，可以删掉
+remove this `mut`=建议：删掉这个 mut
+should have a snake case name=命名不规范：变量和函数名应该用小写加下划线，比如 my_var
+should have an upper camel case name=命名不规范：类型名应该用大驼峰，比如 MyStruct
+unnecessary parentheses=多余的括号，可以删掉
+unreachable statement=这行永远执行不到（前面已经 return 了）
+on by default=（这类警告默认开启，不影响运行）
+For more information about this error=想看这个错误的详细英文解释，可以运行后面的命令
+For more information about an error=想看某个错误的详细英文解释，可以运行后面的命令（把编号换成你要看的）
+Some errors have detailed explanations=这些错误编号有详细解释
+aborting due to=编译中止：有错误
+could not compile=编译失败
+warnings emitted=警告数量
+warning emitted=警告数量
+` to apply=统计：一共产生了这些警告；括号里的 cargo fix 命令能自动修掉其中一部分
+) generated=统计：一共产生了这些警告
+in this implementation=它写在这个 impl 块里
+Finished `=编译完成
+Running unittests=开始运行单元测试
+Running `=开始运行你的程序
+index out of bounds=下标越界：集合里没有那么多元素
+called `Result::unwrap()` on an `Err` value=对 Err 调用了 unwrap，程序崩溃；用 match 或 ? 处理错误
+called `Option::unwrap()` on a `None` value=对 None 调用了 unwrap，程序崩溃；用 match 或 if let 处理
+attempt to subtract with overflow=减法溢出：无符号整数减成了负数
+attempt to add with overflow=加法溢出：超出了这个整数类型的最大值
+attempt to multiply with overflow=乘法溢出：超出了这个整数类型的最大值
+attempt to divide by zero=除以零
+is not a char boundary=切片切在了一个汉字中间；中文一个字占 3 个字节
+panicked at=程序崩溃了，位置在：
+process didn't exit successfully=程序没有正常退出（崩溃或者返回了错误码）
+assertion `left !=断言失败：assert_ne! 两边居然相等
+assertion `left =断言失败：assert_eq! 两边不相等，下面的 left 和 right 是两边的实际值
+assertion failed=断言失败：assert! 里的条件是 false
+test did not panic as expected=测试本该崩溃（should_panic），结果没崩溃
+panic did not contain expected string=崩溃了，但崩溃信息里没有 expected 要求的那段文字
+test result: ok=测试全部通过
+test result: FAILED=有测试没通过
+test failed, to rerun pass=测试失败；想单独重跑，用后面给的参数
+could not find `Cargo.toml`=找不到 Cargo.toml：当前目录和上级目录都不是 Rust 项目，先 cd 到项目目录
+no such command=cargo 没有这个子命令，检查一下拼写
+Blocking waiting for file lock=在等别的 cargo 用完（多半是 VS Code 的 rust-analyzer 在编译），稍等就好
+failed to remove file=删不掉旧的程序文件，多半是程序还开着；先关掉它再编译
+
+# ===== 标注（代码下面 ^^^ 旁边的话）和 help/note =====
+# 放在最后，免得抢在上面那些报错标题的条目前面先匹配上。
+
+# 借用和搬走
+first mutable borrow occurs here=第一个 &mut 借条在这里
+second mutable borrow occurs here=第二个 &mut 借条在这里
+immutable borrow occurs here=只读借用（&）发生在这里
+mutable borrow occurs here=可变借用（&mut）发生在这里
+move out of `=在这里被搬走了
+borrow of `=在这里被借用了
+is borrowed here=在这里被借用了
+may outlive borrowed value=可能比它借用的值活得更久
+to force the closure to take ownership=想让闭包拿走变量的所有权，就在 || 前加 move
+function requires argument type to outlive `'static`=这个函数要求参数活得和整个程序一样久（'static）
+moved due to this method call=在这次方法调用时被搬走了（方法的参数是 self）
+moved due to this call=在这次调用时被搬走了
+closure cannot be invoked more than once=这个闭包只能调用一次，因为它把变量搬走了
+implements `FnOnce`=这个闭包是 FnOnce，调用一次就被用掉了
+takes ownership of the receiver `self`=这个方法的参数是 self，会把值拿走
+you could clone the value=如果这个类型实现了 Clone，就可以复制一份
+consider implementing `Clone` for this type=可以给这个类型实现 Clone
+you could clone this value=可以在这里 .clone() 复制一份
+this for loop borrows=for 循环借着它，所以循环里不能修改它
+consider using an index-based loop instead=可以改用下标循环，或者把要改的东西先存到另一个集合里
+
+# 赋值
+first assignment to=第一次赋值在这里
+this value is reassigned later and never used=这个值后面被重新赋值了，从来没被用过
+is overwritten here before the previous value is read=还没读过之前的值，就在这里被覆盖了
+
+# 生命周期
+expected named lifetime parameter=这里需要一个有名字的生命周期参数，比如 'a
+but there is no value for it to be borrowed from=函数返回了借条，但参数里没有可以借的东西
+but the signature does not say whether it is borrowed from=函数返回了借条，但没说明是从哪个参数借来的；用生命周期 'a 标明
+consider using the `'static` lifetime=可以用 'static 生命周期，但一般只在返回常量时才这么做
+you are more likely to want to return an owned value=更可能的做法是：直接返回值本身（比如 String），而不是借条
+
+# 类型
+expected `{1}` because of return type=因为函数声明的返回类型是 `{1}`
+because of return type=因为函数声明的返回类型是这个
+expected due to this=因为这里，所以要求是这个类型
+expected because of this=因为这里，所以要求是这个类型
+implicitly returns `()`=函数体最后一行没有返回值（多写了分号？），所以返回的是 ()
+type must be known at this point=到这里必须知道它的类型
+consider giving `=建议：给它写明类型
+expected enum=要求的类型是这个枚举
+expected type=要求的类型是这个
+you can convert=可以转换类型（下面给了写法）
+use a float literal=写成小数形式，比如 1.0
+try using a conversion method=试试用转换方法，比如 .to_string()
+try wrapping the expression in `Some`=用 Some(...) 包起来
+consider using `Option::expect` to unwrap=可以用 .expect() 取出 Option 里的值（是 None 时会崩溃）
+does not fit into the type=这个数字超出了这个类型的范围
+no implementation for=没有这种运算：两边的类型不一样，不能直接算
+cannot satisfy=编译器没法确定类型
+the type must also implement=这个类型还必须实现这个 trait
+the following other types implement trait=下面这些类型实现了这个 trait（供参考）
+is defined in another crate=它是别的 crate 里定义的
+
+# 打印和 trait
+required by this formatting parameter=因为这里的 {} 要求它能被打印
+cannot be formatted with the default formatter=不能用 {} 打印
+in format strings you may be able to use `{:?}`=可以改用 {:?} 打印
+consider annotating `=建议：在类型定义的上面加上这行 #[derive(...)]
+is not implemented for=没有实现这个 trait（能力）
+does not implement `=没有实现这个 trait（能力）
+implements trait `=这个类型实现了这个 trait（供参考）
+implements `=这个类型实现了这个 trait（供参考）
+this error originates in the macro=这个错误出在宏展开出来的代码里
+in this macro invocation=这里调用了宏，错误出在它展开出来的代码里
+required for `=为了满足这里的要求
+required by=这是对类型的要求
+
+# 函数和参数
+function defined here=函数在这里定义
+unexpected argument=多传了这个参数
+provide the argument=把参数补上
+is missing=这里漏了它
+to ignore the resulting value=不想处理返回值的话，写成 let _ = ...
+may be an `Err` variant, which should be handled=它可能是 Err（出错了），应该处理
+cannot use the `?` operator=? 只能用在返回 Result 或 Option 的函数里
+this function should return `Result` or `Option` to accept `?`=这个函数要返回 Result 或 Option，才能在里面用 ?
+
+# 名字、字段、可见性
+there is a method `=有一个名字相近的方法，是不是拼错了
+a similar name exists=有个名字相近的，是不是拼错了
+does not have this field=没有这个字段
+all struct fields are already assigned=结构体的字段都已经写了
+unknown field=不认识的字段名
+missing `=漏写了这个
+in implementation=trait 要求的这个方法，实现里漏写了
+from trait=trait 里是这样定义的
+implement the missing item=把漏写的方法补上（下面给了模板）
+private function=私有函数
+private field=私有字段
+field in this struct=这个结构体里的字段
+is defined here=在这里定义
+defined here=在这里定义
+remove the whole `use` item=删掉整行 use
+no `=这里面没有这个名字
+
+# match 和模式
+not covered=这种情况没有处理
+the matched value is of type=被匹配的值的类型是
+ensure that all possible cases are being handled=把所有情况都处理到：加上缺的分支，或者用 _ => 兜底
+irrefutable pattern=let 要求模式一定能匹配上
+let...else=可以用 let...else 处理匹配不上的情况
+
+# 语法
+closing delimiter possibly meant for this=这个右括号可能是给这里配的
+unclosed delimiter=这个括号没关上
+if you meant to write a string literal, use double quotes=如果想写字符串，要用双引号
+you might have meant to compare for equality=你可能是想比较是否相等：用 ==
+string indices are ranges of `usize`=字符串不能用单个数字下标取字
+you can use `.chars().nth()`=可以用 .chars().nth(n) 取第 n 个字
+cannot `break` outside of a loop=break 不能写在循环外面
+any code following this expression is unreachable=这行后面的代码永远执行不到
+convert the identifier to upper camel case=改成大驼峰命名
+convert the identifier to snake case=改成小写加下划线命名
+for more information, visit=想了解更多，可以看这个网址（英文）
+expected `{1}`, found `{2}`=要的是 `{1}`，给的是 `{2}`
+expected `{1}`, found integer=要的是 `{1}`，给的是整数
+expected `{1}`, found floating-point number=要的是 `{1}`，给的是小数
+expected `=要的是前一个，给的是后一个
