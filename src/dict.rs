@@ -30,7 +30,14 @@ impl DictTexts {
 
     pub fn parse(&self) -> Dict<'_> {
         Dict {
-            phrases: parse_pairs(&self.phrases),
+            phrases: parse_pairs(&self.phrases)
+                .into_iter()
+                .map(|(english, chinese)| Phrase {
+                    english,
+                    chinese,
+                    literals: english.contains("{1}").then(|| split_pattern(english)),
+                })
+                .collect(),
             codes: parse_pairs(&self.codes).into_iter().collect(),
         }
     }
@@ -38,8 +45,15 @@ impl DictTexts {
 
 pub struct Dict<'a> {
     /// 保持文件里的顺序：从上往下找，越具体的条目越靠前。
-    phrases: Vec<(&'a str, &'a str)>,
+    phrases: Vec<Phrase<'a>>,
     codes: HashMap<&'a str, &'a str>,
+}
+
+struct Phrase<'a> {
+    english: &'a str,
+    chinese: &'a str,
+    /// 带占位符的英文在加载字典时拆一次，不在每条诊断里重复拆。
+    literals: Option<Vec<&'a str>>,
 }
 
 impl<'a> Dict<'a> {
@@ -48,12 +62,13 @@ impl<'a> Dict<'a> {
     /// 词条的英文里可以写占位符 {1} {2} …，代表会变的部分（变量名、类型名）；
     /// 中文里同样的占位符会被换成英文里对应位置的那段文字。
     pub fn phrase(&self, text: &str) -> Option<(usize, Cow<'a, str>)> {
-        self.phrases.iter().find_map(|&(english, chinese)| {
-            if english.contains("{1}") {
-                let (pos, captures) = match_pattern(english, text)?;
-                Some((pos, Cow::Owned(fill(chinese, &captures))))
+        self.phrases.iter().find_map(|entry| {
+            if let Some(literals) = &entry.literals {
+                let (pos, captures) = match_pattern(literals, text)?;
+                Some((pos, Cow::Owned(fill(entry.chinese, &captures))))
             } else {
-                text.find(english).map(|pos| (pos, Cow::Borrowed(chinese)))
+                text.find(entry.english)
+                    .map(|pos| (pos, Cow::Borrowed(entry.chinese)))
             }
         })
     }
@@ -64,28 +79,32 @@ impl<'a> Dict<'a> {
     }
 }
 
-/// 按带占位符的英文去匹配一段文字。
-/// 比如 "expected `{1}`, found `{2}`" 去匹配 "expected `i32`, found `i64`"，
-/// 得到 (匹配开始的位置, ["i32", "i64"])。占位符必须按 {1} {2} … 的顺序出现，英文不能以占位符开头。
-fn match_pattern<'t>(pattern: &str, text: &'t str) -> Option<(usize, Vec<&'t str>)> {
-    // 把英文按占位符切成几段固定的文字
+/// 把英文按连续的 {1} {2} … 拆成固定文字，保留原有匹配规则。
+fn split_pattern(mut rest: &str) -> Vec<&str> {
     let mut literals = Vec::new();
-    let mut rest = pattern;
     let mut n = 1;
-    while let Some(pos) = rest.find(&format!("{{{n}}}")) {
-        literals.push(&rest[..pos]);
-        rest = &rest[pos + format!("{{{n}}}").len()..];
+    loop {
+        let token = format!("{{{n}}}");
+        let Some((literal, tail)) = rest.split_once(&token) else {
+            break;
+        };
+        literals.push(literal);
+        rest = tail;
         n += 1;
     }
     literals.push(rest);
+    literals
+}
 
+/// 按带占位符的英文去匹配；返回第一个匹配的位置和捕获的片段。
+fn match_pattern<'t>(literals: &[&str], text: &'t str) -> Option<(usize, Vec<&'t str>)> {
     let first = literals[0];
     if first.is_empty() {
         return None;
     }
     // 第一段文字可能出现好几次，从每一处开始都试一遍
     text.match_indices(first)
-        .find_map(|(start, _)| match_from(&literals, text, start).map(|caps| (start, caps)))
+        .find_map(|(start, _)| match_from(literals, text, start).map(|caps| (start, caps)))
 }
 
 /// 从 start 开始，按顺序找后面每一段固定文字，夹在中间的就是占位符匹配到的内容。
@@ -181,15 +200,35 @@ mod tests {
         let shadowed: Vec<&str> = dict
             .phrases
             .iter()
-            .filter(|&&(english, chinese)| {
-                let found = dict.phrase(&sample(english)).map(|(_, found)| found);
-                found.as_deref() != Some(sample(chinese).as_str())
+            .filter(|entry| {
+                let found = dict.phrase(&sample(entry.english)).map(|(_, found)| found);
+                found.as_deref() != Some(sample(entry.chinese).as_str())
             })
-            .map(|&(english, _)| english)
+            .map(|entry| entry.english)
             .collect();
         assert!(
             shadowed.is_empty(),
             "这些词条被前面的条目挡住了（或者重复了），要把它们往前挪：{shadowed:#?}"
         );
+    }
+    #[test]
+    fn prepared_patterns_keep_rule_order_and_capture_behavior() {
+        let texts = DictTexts {
+            phrases: Cow::Borrowed(
+                "expected `{1}`, found `{2}`=要 {1}，得到 {2}\nexpected=回退\ntrailing: {1}=补充 {1}",
+            ),
+            codes: Cow::Borrowed(""),
+        };
+        let dict = texts.parse();
+        let text = "前缀 expected ``, found `z`; expected `数据`, found `{integer}`";
+        let (at, translation) = dict.phrase(text).unwrap();
+        assert!(text[at..].starts_with("expected `数据`"));
+        assert_eq!(translation, "要 数据，得到 整数");
+        assert_eq!(dict.phrase("expected only").unwrap().1, "回退");
+        assert_eq!(
+            dict.phrase("trailing: 更多 文字").unwrap().1,
+            "补充 更多 文字"
+        );
+        assert!(dict.phrase("trailing: ").is_none());
     }
 }
